@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Logowanie – ToDo App</title>
+</head>
+<body>
+<h2>Logowanie</h2>
+
+<div th:if="${param.error}">
+    <p style="color: red;">Nieprawidłowy login lub hasło.</p>
+</div>
+
+<div th:if="${param.logout}">
+    <p style="color: green;">Zostałeś wylogowany.</p>
+</div>
+
+<div th:if="${param.registered}">
+    <p style="color: green;">Konto zostało utworzone. Możesz się zalogować.</p>
+</div>
+
+<form th:action="@{/login}" method="post">
+    <div>
+        <label for="username">Login:</label>
+        <input type="text" id="username" name="username" required autofocus>
+    </div>
+
+    <div>
+        <label for="password">Hasło:</label>
+        <input type="password" id="password" name="password" required>
+    </div>
+
+    <button type="submit">Zaloguj się</button>
+</form>
+
+<p>Nie masz jeszcze konta? <a th:href="@{/register}">Zarejestruj się</a></p>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Rejestracja – ToDo App</title>
+</head>
+<body>
+<h2>Rejestracja</h2>
+
+<form th:action="@{/register}" th:object="${user}" method="post">
+    <div>
+        <label for="login">Login:</label>
+        <input type="text" id="login" th:field="*{login}">
+        <div th:if="${#fields.hasErrors('login')}" th:errors="*{login}" style="color: red;"></div>
+    </div>
+
+    <div>
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" th:field="*{email}">
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color: red;"></div>
+    </div>
+
+    <div>
+        <label for="password">Hasło:</label>
+        <input type="password" id="password" th:field="*{password}">
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color: red;"></div>
+    </div>
+
+    <button type="submit">Zarejestruj konto</button>
+</form>
+
+<p>Masz już konto? <a th:href="@{/login}">Wróć do logowania</a></p>
+</body>
+</html>
