@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Twoje zadania – ToDo App</title>
+</head>
+<body>
+<h2>Lista zadań</h2>
+<p>Zalogowany jako: <strong th:text="${username}">użytkownik</strong></p>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Wyloguj się</button>
+</form>
+</body>
+</html>
