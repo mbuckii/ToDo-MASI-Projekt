@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Edycja zadania – ToDo App</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 0 16px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-weight: bold; margin-bottom: 4px; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .checkbox-row label { margin: 0; font-weight: bold; }
+        .error { color: #c00; font-size: 0.9em; }
+        .actions { display: flex; gap: 10px; align-items: center; }
+        .btn-cancel {
+            display: inline-block;
+            padding: 6px 12px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #222;
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div>
+        <h2>Edycja zadania</h2>
+        <span>Zalogowany jako: <strong th:text="${username}">użytkownik</strong></span>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Wyloguj się</button>
+    </form>
+</div>
+
+<div class="box">
+    <form th:action="@{/todos/edit/{id}(id=${task.id})}" th:object="${task}" method="post">
+        <div class="field">
+            <label for="title">Tytuł:</label>
+            <input type="text" id="title" th:field="*{title}" required>
+            <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+        </div>
+
+        <div class="field">
+            <label for="description">Opis:</label>
+            <textarea id="description" th:field="*{description}" rows="3"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+
+        <div class="field">
+            <label for="dueDate">Termin wykonania:</label>
+            <input type="date" id="dueDate" th:field="*{dueDate}">
+        </div>
+
+        <div class="field">
+            <label for="priority">Priorytet:</label>
+            <select id="priority" th:field="*{priority}">
+                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="categoryId">Kategoria:</label>
+            <select id="categoryId" name="categoryId">
+                <option value="">-- Brak kategorii --</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}"
+                        th:selected="${task.category != null and task.category.id == cat.id}">
+                    Kategoria
+                </option>
+            </select>
+        </div>
+
+        <div class="checkbox-row">
+            <input type="checkbox" id="done" th:field="*{done}">
+            <label for="done">Zadanie ukończone</label>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Zapisz</button>
+            <a class="btn-cancel" th:href="@{/todos}">Anuluj</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
