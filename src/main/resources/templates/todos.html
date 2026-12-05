@@ -33,7 +33,7 @@
     <form th:action="@{/todos/add}" th:object="${newTask}" method="post">
         <div class="field">
             <label for="title">Tytuł:</label>
-            <input type="text" id="title" th:field="*{title}" placeholder="np. Zrobić projekt MASI" required>
+            <input type="text" id="title" th:field="*{title}" placeholder="np. Zrobić projekt" required>
             <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
         </div>
 
@@ -95,7 +95,7 @@
         <tr th:each="task : ${tasks}">
             <td>
                 <form class="inline-form" th:action="@{/todos/{id}/toggle(id=${task.id})}" method="post">
-                    <button type="submit" th:text="${task.done} ? '✔ Gotowe' : '○ Do zrobienia'">Status</button>
+                    <button type="submit" th:text="${task.done} ? 'Gotowe' : 'Do zrobienia'">Status</button>
                 </form>
             </td>
             <td th:classappend="${task.done} ? 'done' : ''">
@@ -104,7 +104,7 @@
                      th:text="${task.description}">Opis</div>
             </td>
             <td>
-                <a th:href="@{/todos/edit/{id}(id=${task.id})}">Edytuj</a>
+                <a th:href="@{/todos/edit/{id}(id=${task.id})}"><Button>Edytuj</Button></a>
                 <form class="inline-form" th:action="@{/todos/{id}/delete(id=${task.id})}" method="post">
                     <button type="submit" onclick="return confirm('Usunąć to zadanie?')">Usuń</button>
                 </form>
