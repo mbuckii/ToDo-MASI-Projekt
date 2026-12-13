@@ -19,7 +19,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 50)
     private String login;
 
-    @NotBlank(message = "E-mail nie moze być pusty")
+    @NotBlank(message = "E-mail nie może być pusty")
     @Column(nullable = false)
     private String email;
 
