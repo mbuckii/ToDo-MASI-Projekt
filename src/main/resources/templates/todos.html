@@ -74,6 +74,50 @@
         <button type="submit">Dodaj kategorię</button>
     </form>
 </div>
+<div class="box">
+    <h3>Filtrowanie zadań</h3>
+    <form th:action="@{/todos}" method="get" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
+        <div class="field" style="margin-bottom: 0;">
+            <label for="filterCategory">Kategoria:</label>
+            <select id="filterCategory" name="categoryId">
+                <option value="">Wszystkie</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}"
+                        th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+                    Kategoria
+                </option>
+            </select>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+            <label for="filterPriority">Priorytet:</label>
+            <select id="filterPriority" name="priority">
+                <option value="">Wszystkie</option>
+                <option th:each="p : ${priorities}"
+                        th:value="${p}"
+                        th:text="${p}"
+                        th:selected="${selectedPriority != null and selectedPriority == p}">
+                    MEDIUM
+                </option>
+            </select>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+            <label for="filterStatus">Status:</label>
+            <select id="filterStatus" name="status">
+                <option value="" th:selected="${selectedStatus == 'all' or selectedStatus == ''}">Wszystkie</option>
+                <option value="todo" th:selected="${selectedStatus == 'todo'}">Do zrobienia</option>
+                <option value="done" th:selected="${selectedStatus == 'done'}">Ukończone</option>
+            </select>
+        </div>
+
+        <div>
+            <button type="submit">Filtruj</button>
+            <a th:href="@{/todos}" style="margin-left: 8px;">Wyczyść</a>
+        </div>
+    </form>
+</div>
 
 <div class="box">
     <h3>Lista zadań</h3>

@@ -15,6 +15,7 @@ import pl.masi.todo_app.repository.TaskRepository;
 import pl.masi.todo_app.repository.UserRepository;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequestMapping("/todos")
@@ -38,21 +39,44 @@ public class TodoController {
     }
 
     @GetMapping
-    public String todosPage(Authentication authentication, Model model) {
+    public String todosPage(Authentication authentication,
+                            @RequestParam(name = "categoryId", required = false) Long categoryId,
+                            @RequestParam(name = "priority", required = false) Priority priority,
+                            @RequestParam(name = "status", required = false) String status,
+                            Model model) {
         User currentUser = getCurrentUser(authentication);
+
+        List<Task> tasks = taskRepository.findByUserOrderByCreatedAtDesc(currentUser).stream()
+                .filter(task -> categoryId == null ||
+                        (task.getCategory() != null && categoryId.equals(task.getCategory().getId())))
+                .filter(task -> priority == null || task.getPriority() == priority)
+                .filter(task -> {
+                    if ("done".equalsIgnoreCase(status)) {
+                        return task.isDone();
+                    }
+                    if ("todo".equalsIgnoreCase(status)) {
+                        return !task.isDone();
+                    }
+                    return true; // "all" lub brak filtra
+                })
+                .toList();
 
         Task newTask = new Task();
         newTask.setPriority(Priority.MEDIUM);
 
         model.addAttribute("username", currentUser.getLogin());
-        model.addAttribute("tasks", taskRepository.findByUserOrderByCreatedAtDesc(currentUser));
+        model.addAttribute("tasks", tasks);
         model.addAttribute("categories", categoryRepository.findByUserOrderByNameAsc(currentUser));
         model.addAttribute("priorities", Priority.values());
+        model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("selectedPriority", priority);
+        model.addAttribute("selectedStatus", status != null ? status : "all");
         model.addAttribute("newTask", newTask);
         model.addAttribute("newCategory", new Category());
 
         return "todos";
     }
+
 
     @PostMapping("/add")
     public String addTask(Authentication authentication,
