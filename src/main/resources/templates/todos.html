@@ -3,168 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <title>Twoje zadania – ToDo App</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
-        .field { margin-bottom: 10px; }
-        .field label { display: block; font-weight: bold; margin-bottom: 4px; }
-        .done { text-decoration: line-through; color: #777; }
-        .error { color: #c00; font-size: 0.9em; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; vertical-align: top; }
-        .inline-form { display: inline; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<div class="top-bar">
-    <div>
-        <h2>Twoje zadania</h2>
-        <span>Zalogowany jako: <strong th:text="${username}">użytkownik</strong></span>
-    </div>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Wyloguj się</button>
-    </form>
-</div>
-
-<div class="box">
-    <h3>Nowe zadanie</h3>
-    <form th:action="@{/todos/add}" th:object="${newTask}" method="post">
-        <div class="field">
-            <label for="title">Tytuł:</label>
-            <input type="text" id="title" th:field="*{title}" placeholder="np. Zrobić projekt" required>
-            <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
-        </div>
-
-        <div class="field">
-            <label for="description">Opis:</label>
-            <textarea id="description" th:field="*{description}" rows="2" placeholder="Opcjonalny opis..."></textarea>
-            <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
-        </div>
-
-        <div class="field">
-            <label for="dueDate">Termin wykonania:</label>
-            <input type="date" id="dueDate" th:field="*{dueDate}">
-        </div>
-
-        <div class="field">
-            <label for="priority">Priorytet:</label>
-            <select id="priority" th:field="*{priority}">
-                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
-            </select>
-        </div>
-
-        <div class="field">
-            <label for="categoryId">Kategoria:</label>
-            <select id="categoryId" name="categoryId">
-                <option value="">-- Brak kategorii --</option>
-                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Kategoria</option>
-            </select>
-        </div>
-
-        <button type="submit">Dodaj zadanie</button>
-    </form>
-</div>
-
-<div class="box">
-    <h3>Szybkie dodanie kategorii</h3>
-    <form th:action="@{/todos/categories/add}" th:object="${newCategory}" method="post">
-        <input type="text" th:field="*{name}" placeholder="np. Studia, Praca" required>
-        <button type="submit">Dodaj kategorię</button>
-    </form>
-</div>
-<div class="box">
-    <h3>Filtrowanie zadań</h3>
-    <form th:action="@{/todos}" method="get" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
-        <div class="field" style="margin-bottom: 0;">
-            <label for="filterCategory">Kategoria:</label>
-            <select id="filterCategory" name="categoryId">
-                <option value="">Wszystkie</option>
-                <option th:each="cat : ${categories}"
-                        th:value="${cat.id}"
-                        th:text="${cat.name}"
-                        th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
-                    Kategoria
-                </option>
-            </select>
-        </div>
-
-        <div class="field" style="margin-bottom: 0;">
-            <label for="filterPriority">Priorytet:</label>
-            <select id="filterPriority" name="priority">
-                <option value="">Wszystkie</option>
-                <option th:each="p : ${priorities}"
-                        th:value="${p}"
-                        th:text="${p}"
-                        th:selected="${selectedPriority != null and selectedPriority == p}">
-                    MEDIUM
-                </option>
-            </select>
-        </div>
-
-        <div class="field" style="margin-bottom: 0;">
-            <label for="filterStatus">Status:</label>
-            <select id="filterStatus" name="status">
-                <option value="" th:selected="${selectedStatus == 'all' or selectedStatus == ''}">Wszystkie</option>
-                <option value="todo" th:selected="${selectedStatus == 'todo'}">Do zrobienia</option>
-                <option value="done" th:selected="${selectedStatus == 'done'}">Ukończone</option>
-            </select>
-        </div>
-
+<div class="container">
+    <div class="top-bar">
         <div>
-            <button type="submit">Filtruj</button>
-            <a th:href="@{/todos}" style="margin-left: 8px;">Wyczyść</a>
+            <h2>Twoje zadania</h2>
+            <span class="muted">Zalogowany jako: <strong th:text="${username}">użytkownik</strong></span>
         </div>
-    </form>
-</div>
+        <form class="inline-form" th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-secondary">Wyloguj się</button>
+        </form>
+    </div>
 
-<div class="box">
-    <h3>Lista zadań</h3>
+    <div class="card">
+        <h3>Nowe zadanie</h3>
+        <form th:action="@{/todos/add}" th:object="${newTask}" method="post">
+            <div class="field">
+                <label for="title">Tytuł:</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="np. Zrobić projekt MASI" required>
+                <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
 
-    <p th:if="${#lists.isEmpty(tasks)}">Nie masz jeszcze żadnych zadań. Dodaj pierwsze powyżej.</p>
+            <div class="field">
+                <label for="description">Opis:</label>
+                <textarea id="description" th:field="*{description}" rows="2" placeholder="Opcjonalny opis..."></textarea>
+                <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
 
-    <table th:if="${!#lists.isEmpty(tasks)}">
-        <thead>
-        <tr>
-            <th>Status</th>
-            <th>Tytuł i opis</th>
-            <th>Kategoria</th>
-            <th>Priorytet</th>
-            <th>Termin</th>
-            <th>Akcje</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="task : ${tasks}">
-            <td>
-                <form class="inline-form" th:action="@{/todos/{id}/toggle(id=${task.id})}" method="post">
-                    <button type="submit" th:text="${task.done} ? 'Gotowe' : 'Do zrobienia'">Status</button>
-                </form>
-            </td>
-            <td th:classappend="${task.done} ? 'done' : ''">
-                <strong th:text="${task.title}">Tytuł</strong>
-                <div th:if="${task.description != null and !#strings.isEmpty(task.description)}"
-                     th:text="${task.description}">Opis</div>
-            </td>
-            <td>
-                <a th:href="@{/todos/edit/{id}(id=${task.id})}"><Button>Edytuj</Button></a>
-                <form class="inline-form" th:action="@{/todos/{id}/delete(id=${task.id})}" method="post">
-                    <button type="submit" onclick="return confirm('Usunąć to zadanie?')">Usuń</button>
-                </form>
-            </td>
+            <div class="grid-2">
+                <div class="field">
+                    <label for="dueDate">Termin wykonania:</label>
+                    <input type="date" id="dueDate" th:field="*{dueDate}">
+                </div>
 
-            <td th:text="${task.category != null} ? ${task.category.name} : '-'">-</td>
-            <td th:text="${task.priority}">MEDIUM</td>
-            <td th:text="${task.dueDate != null} ? ${task.dueDate} : '-'">-</td>
-            <td>
-                <form class="inline-form" th:action="@{/todos/{id}/delete(id=${task.id})}" method="post">
-                    <button type="submit" onclick="return confirm('Usunąć to zadanie?')">Usuń</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                <div class="field">
+                    <label for="priority">Priorytet:</label>
+                    <select id="priority" th:field="*{priority}">
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="categoryId">Kategoria:</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">-- Brak kategorii --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Kategoria</option>
+                </select>
+            </div>
+
+            <button type="submit">Dodaj zadanie</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Szybkie dodanie kategorii</h3>
+        <form class="row-inline" th:action="@{/todos/categories/add}" th:object="${newCategory}" method="post">
+            <input type="text" th:field="*{name}" placeholder="np. Studia, Praca" required>
+            <button type="submit">Dodaj kategorię</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Filtrowanie zadań</h3>
+        <form class="filter-form" th:action="@{/todos}" method="get">
+            <div class="field">
+                <label for="filterCategory">Kategoria:</label>
+                <select id="filterCategory" name="categoryId">
+                    <option value="">Wszystkie</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"
+                            th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+                        Kategoria
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="filterPriority">Priorytet:</label>
+                <select id="filterPriority" name="priority">
+                    <option value="">Wszystkie</option>
+                    <option th:each="p : ${priorities}"
+                            th:value="${p}"
+                            th:text="${p}"
+                            th:selected="${selectedPriority != null and selectedPriority == p}">
+                        MEDIUM
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="filterStatus">Status:</label>
+                <select id="filterStatus" name="status">
+                    <option value="" th:selected="${selectedStatus == 'all' or selectedStatus == ''}">Wszystkie</option>
+                    <option value="todo" th:selected="${selectedStatus == 'todo'}">Do zrobienia</option>
+                    <option value="done" th:selected="${selectedStatus == 'done'}">Ukończone</option>
+                </select>
+            </div>
+
+            <div class="row-inline">
+                <button type="submit">Filtruj</button>
+                <a class="btn btn-secondary" th:href="@{/todos}">Wyczyść</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Lista zadań</h3>
+
+        <p class="muted" th:if="${#lists.isEmpty(tasks)}">Nie masz jeszcze żadnych zadań spełniających kryteria.</p>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(tasks)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Tytuł i opis</th>
+                    <th>Kategoria</th>
+                    <th>Priorytet</th>
+                    <th>Termin</th>
+                    <th>Akcje</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td>
+                        <form class="inline-form" th:action="@{/todos/{id}/toggle(id=${task.id})}" method="post">
+                            <button type="submit" class="btn-sm btn-secondary"
+                                    th:text="${task.done} ? '✔ Gotowe' : '○ Do zrobienia'">Status</button>
+                        </form>
+                    </td>
+                    <td th:classappend="${task.done} ? 'done' : ''">
+                        <strong th:text="${task.title}">Tytuł</strong>
+                        <div class="muted" th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                             th:text="${task.description}">Opis</div>
+                    </td>
+                    <td th:text="${task.category != null} ? ${task.category.name} : '-'">-</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${task.priority.name() == 'HIGH'} ? 'badge-high' : (${task.priority.name() == 'LOW'} ? 'badge-low' : 'badge-medium')"
+                              th:text="${task.priority}">MEDIUM</span>
+                    </td>
+                    <td th:text="${task.dueDate != null} ? ${task.dueDate} : '-'">-</td>
+                    <td class="actions-cell">
+                        <a class="btn btn-sm btn-secondary" th:href="@{/todos/edit/{id}(id=${task.id})}">Edytuj</a>
+                        <form class="inline-form" th:action="@{/todos/{id}/delete(id=${task.id})}" method="post">
+                            <button type="submit" class="btn-sm btn-danger" onclick="return confirm('Usunąć to zadanie?')">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 </body>
