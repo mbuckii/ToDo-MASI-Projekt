@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pl.masi.todo_app.exception.ResourceNotFoundException;
 import pl.masi.todo_app.obiects.Category;
 import pl.masi.todo_app.obiects.Priority;
 import pl.masi.todo_app.obiects.Task;
@@ -14,7 +16,7 @@ import pl.masi.todo_app.repository.CategoryRepository;
 import pl.masi.todo_app.repository.TaskRepository;
 import pl.masi.todo_app.repository.UserRepository;
 
-import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -43,8 +45,17 @@ public class TodoController {
                             @RequestParam(name = "categoryId", required = false) Long categoryId,
                             @RequestParam(name = "priority", required = false) Priority priority,
                             @RequestParam(name = "status", required = false) String status,
+                            @RequestParam(name = "sort", required = false, defaultValue = "createdDesc") String sort,
                             Model model) {
         User currentUser = getCurrentUser(authentication);
+
+        Comparator<Task> comparator = switch (sort) {
+            case "dueDateAsc" -> Comparator.comparing(Task::getDueDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "dueDateDesc" -> Comparator.comparing(Task::getDueDate, Comparator.nullsLast(Comparator.reverseOrder()));
+            case "priorityDesc" -> Comparator.comparingInt((Task t) -> priorityRank(t.getPriority())).reversed();
+            case "priorityAsc" -> Comparator.comparingInt((Task t) -> priorityRank(t.getPriority()));
+            default -> Comparator.comparing(Task::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()));
+        };
 
         List<Task> tasks = taskRepository.findByUserOrderByCreatedAtDesc(currentUser).stream()
                 .filter(task -> categoryId == null ||
@@ -57,8 +68,9 @@ public class TodoController {
                     if ("todo".equalsIgnoreCase(status)) {
                         return !task.isDone();
                     }
-                    return true; // "all" lub brak filtra
+                    return true;
                 })
+                .sorted(comparator)
                 .toList();
 
         Task newTask = new Task();
@@ -71,11 +83,24 @@ public class TodoController {
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("selectedPriority", priority);
         model.addAttribute("selectedStatus", status != null ? status : "all");
+        model.addAttribute("selectedSort", sort);
         model.addAttribute("newTask", newTask);
         model.addAttribute("newCategory", new Category());
 
         return "todos";
     }
+
+    private int priorityRank(Priority priority) {
+        if (priority == null) {
+            return 0;
+        }
+        return switch (priority) {
+            case LOW -> 1;
+            case MEDIUM -> 2;
+            case HIGH -> 3;
+        };
+    }
+
 
 
     @PostMapping("/add")
@@ -128,21 +153,38 @@ public class TodoController {
     @PostMapping("/categories/add")
     public String addCategory(Authentication authentication,
                               @Valid @ModelAttribute("newCategory") Category newCategory,
-                              BindingResult bindingResult) {
-        if (!bindingResult.hasErrors()) {
-            User currentUser = getCurrentUser(authentication);
-            newCategory.setUser(currentUser);
-            categoryRepository.save(newCategory);
+                              BindingResult bindingResult,
+                              RedirectAttributes redirectAttributes) {
+        User currentUser = getCurrentUser(authentication);
+        String cleanName = newCategory.getName() != null ? newCategory.getName().trim() : "";
+
+        if (cleanName.isEmpty()) {
+            redirectAttributes.addFlashAttribute("categoryError", "Nazwa kategorii nie może być pusta.");
+            return "redirect:/todos";
         }
+
+        if (categoryRepository.existsByNameIgnoreCaseAndUser(cleanName, currentUser)) {
+            redirectAttributes.addFlashAttribute("categoryError", "Masz już kategorię o tej nazwie.");
+            return "redirect:/todos";
+        }
+
+        newCategory.setName(cleanName);
+        newCategory.setUser(currentUser);
+        categoryRepository.save(newCategory);
+        redirectAttributes.addFlashAttribute("categorySuccess", "Dodano kategorię.");
+
         return "redirect:/todos";
     }
+
 
     @GetMapping("/edit/{id}")
     public String editTaskPage(@PathVariable Long id, Authentication authentication, Model model) {
         User currentUser = getCurrentUser(authentication);
 
         Task task = taskRepository.findByIdAndUser(id, currentUser)
-                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono zadania o ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono zadania lub nie należy ono do Twojego konta."));
+
+
 
         model.addAttribute("username", currentUser.getLogin());
         model.addAttribute("task", task);
@@ -188,4 +230,26 @@ public class TodoController {
         taskRepository.save(existingTask);
         return "redirect:/todos";
     }
+
+    @PostMapping("/categories/{id}/delete")
+    public String deleteCategory(@PathVariable Long id, Authentication authentication) {
+        User currentUser = getCurrentUser(authentication);
+
+        categoryRepository.findByIdAndUser(id, currentUser).ifPresent(category -> {
+            List<Task> categoryTasks = taskRepository.findByUserOrderByCreatedAtDesc(currentUser).stream()
+                    .filter(task -> task.getCategory() != null && id.equals(task.getCategory().getId()))
+                    .toList();
+
+            for (Task task : categoryTasks) {
+                task.setCategory(null);
+            }
+            taskRepository.saveAll(categoryTasks);
+
+            category.getTasks().clear();
+            categoryRepository.delete(category);
+        });
+
+        return "redirect:/todos";
+    }
+
 }

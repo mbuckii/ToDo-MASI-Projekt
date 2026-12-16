@@ -60,15 +60,33 @@
     </div>
 
     <div class="card">
-        <h3>Szybkie dodanie kategorii</h3>
+        <h3>Kategorie</h3>
+
         <form class="row-inline" th:action="@{/todos/categories/add}" th:object="${newCategory}" method="post">
             <input type="text" th:field="*{name}" placeholder="np. Studia, Praca" required>
             <button type="submit">Dodaj kategorię</button>
         </form>
+        <div class="alert alert-error" th:if="${categoryError}" th:text="${categoryError}"></div>
+        <div class="alert alert-success" th:if="${categorySuccess}" th:text="${categorySuccess}"></div>
+
+
+        <div th:if="${!#lists.isEmpty(categories)}" style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <div th:each="cat : ${categories}"
+                 style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8fafc;">
+                <span th:text="${cat.name}">Kategoria</span>
+                <form class="inline-form" th:action="@{/todos/categories/{id}/delete(id=${cat.id})}" method="post">
+                    <button type="submit" class="btn-sm btn-danger"
+                            onclick="return confirm('Usunąć tę kategorię? Powiązane zadania pozostaną bez kategorii.')">
+                        ×
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
+
     <div class="card">
-        <h3>Filtrowanie zadań</h3>
+        <h3>Filtrowanie i sortowanie zadań</h3>
         <form class="filter-form" th:action="@{/todos}" method="get">
             <div class="field">
                 <label for="filterCategory">Kategoria:</label>
@@ -105,12 +123,24 @@
                 </select>
             </div>
 
+            <div class="field">
+                <label for="sortSelect">Sortowanie:</label>
+                <select id="sortSelect" name="sort">
+                    <option value="createdDesc" th:selected="${selectedSort == 'createdDesc'}">Najnowsze</option>
+                    <option value="dueDateAsc" th:selected="${selectedSort == 'dueDateAsc'}">Termin: najbliższe</option>
+                    <option value="dueDateDesc" th:selected="${selectedSort == 'dueDateDesc'}">Termin: najdalsze</option>
+                    <option value="priorityDesc" th:selected="${selectedSort == 'priorityDesc'}">Priorytet: od najwyższego</option>
+                    <option value="priorityAsc" th:selected="${selectedSort == 'priorityAsc'}">Priorytet: od najniższego</option>
+                </select>
+            </div>
+
             <div class="row-inline">
-                <button type="submit">Filtruj</button>
+                <button type="submit">Zastosuj</button>
                 <a class="btn btn-secondary" th:href="@{/todos}">Wyczyść</a>
             </div>
         </form>
     </div>
+
 
     <div class="card">
         <h3>Lista zadań</h3>
